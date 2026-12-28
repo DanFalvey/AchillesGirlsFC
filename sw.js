@@ -1,10 +1,11 @@
-const CACHE_NAME = 'achilles-fc-v1';
+const CACHE_NAME = 'achilles-fc-v3';
 
 // Core assets to cache on install — the site shell works offline
 const PRECACHE_URLS = [
   '/',
   '/index.html',
-  '/team-albion.html',
+  '/team-seagulls.html',
+  '/girls-united.html',
   '/team-flamingos.html',
   '/team-pumas.html',
   '/css/style.css',
@@ -13,6 +14,8 @@ const PRECACHE_URLS = [
   '/images/logo-albion.png',
   '/images/logo-flamingos.png',
   '/images/logo-pumas.png',
+  '/images/logo-seagulls.png',
+  '/images/logo-girls-united.png',
   '/images/photo-flamingos.jpg',
   '/images/photo-pumas.jpg'
 ];
@@ -47,6 +50,9 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(event.request).catch(() => new Response('')));
     return;
   }
+
+  // Let the browser handle video and range requests itself (caching partial video breaks playback in Safari)
+  if (event.request.headers.has('range') || url.pathname.endsWith('.mp4')) return;
 
   // Cache-first for everything else
   event.respondWith(

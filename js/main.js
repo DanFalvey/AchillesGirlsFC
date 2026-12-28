@@ -65,3 +65,37 @@ const currentPage = window.location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('.nav-links a').forEach(a => {
   if (a.getAttribute('href') === currentPage) a.classList.add('active');
 });
+
+
+// Pre-select the enquiry topic from ?team=... (e.g. index.html?team=girls-united#contact)
+const teamSelect = document.getElementById('team');
+const teamParam = new URLSearchParams(window.location.search).get('team');
+if (teamSelect && teamParam) teamSelect.value = teamParam;
+
+// Promo video: autoplay muted, pause when off-screen, optional sound
+document.querySelectorAll('.promo-video').forEach(video => {
+  const btn = video.parentElement.querySelector('.promo-sound');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduceMotion) {
+    // Don't autoplay for people who ask their device to reduce motion
+    video.removeAttribute('autoplay');
+    video.pause();
+    video.controls = true;
+    if (btn) btn.hidden = true;
+    return;
+  }
+
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) video.play().catch(() => {});
+    else video.pause();
+  }, { threshold: 0.25 }).observe(video);
+
+  if (btn) {
+    btn.addEventListener('click', () => {
+      video.muted = !video.muted;
+      btn.textContent = video.muted ? 'Tap for sound' : 'Mute';
+      btn.setAttribute('aria-pressed', String(!video.muted));
+    });
+  }
+});
